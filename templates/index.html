@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Story Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+
+    background: linear-gradient(-45deg, #667eea, #764ba2, #ff6ec4, #00c9ff);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.container {
+    width: 95%;
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 40px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    font-weight: bold;
+    margin-top: 20px;
+    display: block;
+}
+
+textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+#result {
+    min-height: 400px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    background: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #4338ca;
+}
+
+.audio-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.audio-controls button {
+    flex: 1;
+}
+
+#videoContainer {
+    display: none;
+    width: 100%;
+    height: 400px;
+    background: black;
+    color: white;
+    margin-top: 20px;
+    border-radius: 10px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+}
+
+#slides {
+    font-size: 26px;
+    padding: 30px;
+    animation: fadeSlide 3s ease-in-out;
+}
+
+@keyframes fadeSlide {
+    0% { opacity: 0; transform: translateY(30px); }
+    50% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-30px); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>AI Story Generator</h1>
+
+<label>Life Events:</label>
+<textarea id="events"></textarea>
+
+<label>Type:</label>
+<select id="type">
+<option value="story">Story</option>
+<option value="poem">Poem</option>
+<option value="speech">Speech</option>
+</select>
+
+<label>Tone:</label>
+<select id="tone">
+<option value="emotional">Emotional</option>
+<option value="motivational">Motivational</option>
+<option value="inspirational">Inspirational</option>
+</select>
+
+<label>Language:</label>
+<select id="language">
+<option value="English">English</option>
+<option value="Tamil">Tamil</option>
+<option value="Hindi">Hindi</option>
+</select>
+
+<button onclick="generateStory()">Generate Story</button>
+
+<label>Generated Output:</label>
+<textarea id="result"></textarea>
+
+<div class="audio-controls">
+<button onclick="startAudio()">▶ Start</button>
+<button onclick="pauseAudio()">⏸ Pause</button>
+<button onclick="stopAudio()">⏹ Stop</button>
+</div>
+
+
+<button onclick="generateStoryVideo()">🎬 Generate Story Video</button>
+
+<div id="videoContainer">
+    <div id="slides"></div>
+</div>
+
+<audio id="bgMusic" loop>
+    <source src="{{ url_for('static', filename='music/soft.mp3') }}" type="audio/mp3">
+</audio>
+
+</div>
+
+<script>
+let currentUtterance = null;
+
+async function generateStory() {
+    const events = document.getElementById("events").value;
+    const type = document.getElementById("type").value;
+    const tone = document.getElementById("tone").value;
+    const language = document.getElementById("language").value;
+
+    if (!events.trim()) {
+        alert("Please enter life events!");
+        return;
+    }
+
+    document.getElementById("result").value = "Generating...";
+
+    const response = await fetch("/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ events, type, tone, language })
+    });
+
+    const data = await response.json();
+
+    if (data.result) {
+        document.getElementById("result").value = data.result;
+    } else {
+        document.getElementById("result").value = "Error: " + data.error;
+    }
+}
+
+function startAudio() {
+    const text = document.getElementById("result").value;
+    const language = document.getElementById("language").value;
+
+    if (!text.trim()) {
+        alert("Generate story first!");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+    currentUtterance = new SpeechSynthesisUtterance(text);
+
+    if (language === "Tamil") currentUtterance.lang = "ta-IN";
+    else if (language === "Hindi") currentUtterance.lang = "hi-IN";
+    else currentUtterance.lang = "en-US";
+
+    window.speechSynthesis.speak(currentUtterance);
+}
+
+function pauseAudio() {
+    window.speechSynthesis.pause();
+}
+
+function stopAudio() {
+    window.speechSynthesis.cancel();
+}
+
+
+function generateStoryVideo() {
+    const story = document.getElementById("result").value;
+
+    if (!story.trim()) {
+        alert("Generate story first!");
+        return;
+    }
+
+    const sentences = story.split(". ");
+    let index = 0;
+
+    const videoContainer = document.getElementById("videoContainer");
+    const slide = document.getElementById("slides");
+    const bgMusic = document.getElementById("bgMusic");
+
+    videoContainer.style.display = "flex";
+
+    bgMusic.volume = 0.3;
+    bgMusic.currentTime = 0;
+    bgMusic.play();
+
+    function showSlide() {
+        if (index >= sentences.length) {
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            return;
+        }
+
+        slide.style.animation = "none";
+        slide.offsetHeight;
+        slide.style.animation = null;
+
+        slide.innerText = sentences[index];
+        index++;
+
+        setTimeout(showSlide, 3500);
+    }
+
+    showSlide();
+}
+</script>
+
+</body>
+</html>

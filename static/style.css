@@ -1,0 +1,43 @@
+/* ===============================
+   🎬 STORY VIDEO SECTION
+================================= */
+
+/* Video container */
+#videoContainer {
+    display: none;                 /* Hidden initially */
+    width: 100%;
+    height: 400px;
+    background: #000;              /* Black cinematic background */
+    color: #fff;
+    margin-top: 20px;
+    border-radius: 10px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Slide text animation */
+#slides {
+    font-size: 26px;
+    padding: 30px;
+    animation: fadeSlide 3s ease-in-out;
+}
+
+/* Slide animation */
+@keyframes fadeSlide {
+    0% {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+}
