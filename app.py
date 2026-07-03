@@ -6,9 +6,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 from groq import Groq
 
-# =============================
-# LOAD ENV
-# =============================
+
 
 env_path = Path('.') / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -19,9 +17,6 @@ print("Loaded API:", api_key)
 if not api_key:
     raise ValueError("GROQ_API_KEY not found in .env")
 
-# =============================
-# INIT APP
-# =============================
 
 app = Flask(__name__)
 CORS(app)
@@ -30,9 +25,6 @@ client = Groq(api_key=api_key)
 
 DATABASE = "database.db"
 
-# =============================
-# DATABASE INIT
-# =============================
 
 def init_db():
     conn = sqlite3.connect(DATABASE)
@@ -52,17 +44,11 @@ def init_db():
 
 init_db()
 
-# =============================
-# ROUTES
-# =============================
 
 @app.route("/")
 def home():
     return render_template("index.html")
 
-# =============================
-# STORY GENERATION
-# =============================
 
 def generate_story_with_groq(username, events, tone, output_type, length, language):
 
@@ -115,7 +101,7 @@ def generate():
     except Exception as e:
         return jsonify({"error": str(e)})
 
-    # Save to DB
+    
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
     cursor.execute(
